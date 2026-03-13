@@ -12,29 +12,29 @@ const app = express();
 const port = process.env.PORT || 3000;
 const __dirname = path.resolve();
 
-if (process.env.NODE_ENV !== "production") {
-  app.use(cors({
-    origin: process.env.FRONTEND_URL,
-  }));
-}
-
 app.use(express.json());
 app.use(rateLimit);
 
-// API routes (ALWAYS available)
 app.use("/api/notes", router);
 
-// Serve frontend only in production
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "../frontend/dist")));
+if(process.env.NODE_ENV === "production") {
 
-  app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
+  app.use(express.static(path.join(__dirname,"frontend/vite-project/dist")));
+
+  app.get("*", (req,res)=>{
+    res.sendFile(path.join(__dirname,"frontend/vite-project/dist/index.html"));
   });
+
+}else{
+
+  app.use(cors({
+    origin: process.env.FRONTEND_URL
+  }));
+
 }
 
-connect().then(() => {
-  app.listen(port, () => {
+connect().then(()=>{
+  app.listen(port,()=>{
     console.log(`Server running on port ${port}`);
   });
 });
